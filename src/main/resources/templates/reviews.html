@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="nl">
+<head>
+  <link rel="stylesheet" type="text/css" th:href="@{/css/reviews.css}">
+  <link rel="stylesheet" type="text/css" th:href="@{/css/header.css}">
+  <meta charset="UTF-8">
+  <title th:text="#{reviews.title}">Foodtruckfestival</title>
+</head>
+<body>
+  <header class="header">
+    <h1 th:text="#{home.header}"></h1>
+    <div class="header-actions">
+      <a href="/festivals" class="btn home-btn" th:text="#{home.button}">Home</a>
+      <a href="/login?logout" class="btn logout-btn">
+        <span th:text="#{home.logout} + ' - '"></span>
+        <span th:each="auth : ${#authentication.authorities}" 
+              th:text="${#strings.substringAfter(auth.authority, 'ROLE_')}"></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="reviews-page">
+    <div class="reviews-container">
+      <h1 th:text="#{reviews.header}">Reviews</h1>
+
+      <h2 th:text="#{reviews.average} + ${gemiddeldeScore} + ' / 5'">Gemiddelde score</h2>
+
+      <div th:if="${#lists.isEmpty(reviews)}" class="no-reviews">
+        <p th:text="#{reviews.empty}">Er zijn nog geen reviews voor dit festival.</p>
+      </div>
+
+      <div th:each="review : ${reviews}" class="review-card">
+        <strong th:text="#{reviews.score} + ${review.score} + ' / 5'">Score</strong>
+        <p th:text="${review.beschrijving}"></p>
+      </div>
+
+      <div th:if="${heeftPlaatsGevonden and isIngeschreven and heeftGeenReviewGeschreven}">
+        <a th:href="@{/foodtruckfestival/festivals/reviews/create/{id}(id=${festivalId})}" 
+           th:text="#{reviews.write}">Schrijf een review</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

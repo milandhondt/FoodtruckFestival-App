@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <link rel="stylesheet" type="text/css" th:href="@{/css/reviewForm.css}">
+  <link rel="stylesheet" type="text/css" th:href="@{/css/header.css}">
+  <meta charset="UTF-8">
+  <title th:text="#{home.title}">Foodtruckfestival</title>
+</head>
+<body>
+  <header class="header">
+    <h1 th:text="#{home.header}"></h1>
+    <div class="header-actions">
+      <a href="/festivals" class="btn home-btn" th:text="#{home.button}">Home</a>
+      <a href="/login?logout" class="btn logout-btn">
+        <span th:text="#{home.logout} + ' - '"></span>
+        <span th:each="auth : ${#authentication.authorities}" 
+              th:text="${#strings.substringAfter(auth.authority, 'ROLE_')}"></span>
+      </a>
+    </div>
+  </header>
+
+  <div class="review-form-container">
+    <h1 th:text="#{review.title}">Schrijf een review</h1>
+    <form th:action="@{/festivals/reviews/create/{id}(id=${festivalId})}" th:object="${review}" method="post">
+      <div>
+        <label for="score" th:text="#{review.score.label}">Score (1-5):</label>
+        <select id="score" name="score" th:field="*{score}">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+        <div class="form-error" th:if="${#fields.hasErrors('score')}" th:errors="*{score}"></div>
+      </div>
+
+      <div>
+        <label for="beschrijving" th:text="#{review.description.label}">Beschrijving:</label><br>
+        <textarea id="beschrijving" name="beschrijving" rows="5" th:field="*{beschrijving}" 
+                  th:placeholder="#{review.description.placeholder}">Schrijf hier je ervaring...</textarea>
+        <div class="form-error" th:if="${#fields.hasErrors('beschrijving')}" th:errors="*{beschrijving}"></div>
+      </div>
+
+      <div>
+        <button type="submit" th:text="#{review.button.submit}">Opslaan</button>
+      </div>
+
+      <div class="form-error" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}" th:text="#{form.global.error}">Validatiefout</div>
+    </form>
+  </div>
+</body>
+</html>

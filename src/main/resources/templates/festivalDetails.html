@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/festivalDetails.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/header.css}">
+    <meta charset="UTF-8">
+    <title th:text="#{festival.details.title}">Festival details</title>
+</head>
+<body>
+    <header class="header">
+        <h1 th:text="#{home.header}"></h1>
+        <div class="header-actions">
+    		<a href="/festivals" class="btn home-btn" th:text="#{nav.home}">Home</a>
+    		<a href="/login?logout" class="btn logout-btn">
+       	 		<span th:text="#{home.logout} + ' - '"></span>
+        		<span th:each="auth : ${#authentication.authorities}" 
+              		th:text="${#strings.substringAfter(auth.authority, 'ROLE_')}"></span>
+    		</a>
+		</div>
+    </header>
+    
+    <div th:if="${successMessage}" class="success-message" th:text="${successMessage}"></div>
+
+    <h3 th:text="${festival.naam}">Festivalnaam</h3>
+
+	<div class="festival-details">
+        <div class="detail-item">
+            <span class="detail-label" th:text="#{festival.detail.locatie}">Locatie:</span>
+            <span th:text="${festival.locatie}"></span>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label" th:text="#{festival.detail.categorie}">Categorie:</span>
+            <span th:text="${festival.categorie}"></span>
+        </div>
+        
+		<div class="detail-item detail-list">
+   			<span class="detail-label" th:text="#{festival.detail.standhouders}">Standhouders:</span>
+			<ul class="standhouders-list">
+    			<li th:each="standhouder : ${festival.standhouders}" th:text="${standhouder.naam}"></li>
+			</ul>
+		</div>
+
+        <div class="detail-item">
+            <span class="detail-label" th:text="#{festival.detail.beschikbareTickets}">Beschikbare tickets:</span>
+            <span th:text="${festival.beschikbareTickets}"></span>
+        </div>
+        
+        <div th:if="${#authorization.expression('hasRole(''ADMIN'')')}" class="detail-item">
+        	<span class="detail-label" th:text="#{festival.detail.aanwezigheden}">Aantal inschrijvingen:</span>
+            <span th:text="${festival.inschrijvingen.size()}"></span>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label" th:text="#{festival.detail.datum}">Datum:</span>
+            <span th:text="${#temporals.format(festival.datum, #messages.msg('date.format.pattern'))}"></span>
+        </div> 
+
+        <div class="detail-item">
+            <span class="detail-label" th:text="#{festival.detail.tijd}">Tijd:</span>
+            <span th:text="${#temporals.format(festival.tijd, #messages.msg('time.format.pattern'))}"></span>
+        </div>
+
+        <div class="detail-item">
+            <span class="detail-label" th:text="#{festival.detail.prijs}">Prijs:</span>
+            <span th:text="${festival.prijs} + ' €'"></span>
+        </div>
+        
+        <div th:if="${#authorization.expression('hasRole(''ADMIN'')')}" class="admin-actions">
+        	<form th:action="@{/festivals/edit/{id}(id=${festival.id})}" method="get">
+            	<button type="submit" class="btn edit-btn" th:text="#{festival.detail.bewerkKnop}">Bewerk dit festival</button>
+        	</form>
+    	</div>
+
+    	<div th:if="${#authorization.expression('hasRole(''USER'')')}" class="user-actions">
+			<a th:href="@{/festivals/reviews/{id}(id=${festival.id})}" th:text="#{festival.detail.reviewsKnop}">Reviews</a>
+			
+			<div th:if="${festival.heeftPlaatsGevonden() and isIngeschreven and heeftGeenReviewGeschreven}">			
+				<a th:href="@{/festivals/reviews/create/{id}(id=${festival.id})}" th:text="#{festival.detail.schrijfReviewKnop}">Schrijf een review</a>
+			</div>
+			
+			<div th:if="${!festival.heeftPlaatsGevonden() and festival.heeftBeschikbareTickets() and festival.ligtBinnenPeriode() and !isIngeschreven}">
+				<a th:href="@{/festivals/enlist/{id}(id=${festival.id})}" th:text="#{festival.detail.inschrijvenKnop}">Schrijf je in</a>
+			</div>
+		</div>
+    </div>
+</body>
+</html>

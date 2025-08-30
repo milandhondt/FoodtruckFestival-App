@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/enlist.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/header.css}">
+    <meta charset="UTF-8">
+    <title th:text="#{home.title}">Foodtruckfestival</title>
+</head>
+<body>
+	<header class="header">
+        <h1 th:text="#{home.header}"></h1>
+        <div class="header-actions">
+    		<a href="/festivals" class="btn home-btn" th:text="#{nav.home}">Home</a>
+    		<a href="/login?logout" class="btn logout-btn">
+       	 		<span th:text="#{home.logout} + ' - '"></span>
+        		<span th:each="auth : ${#authentication.authorities}" 
+              		th:text="${#strings.substringAfter(auth.authority, 'ROLE_')}"></span>
+    		</a>
+		</div>
+    </header>
+    
+<form th:action="@{/festivals/enlist/__${festivalId}__}" method="post" th:object="${inschrijving}">
+    <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+    
+    <div>
+        <label for="aantalTickets" th:text="#{enlist.aantalTickets.label}">Aantal Tickets:</label>
+		<input type="number" th:field="*{aantalTickets}" th:attr="max=${maxTickets}"/>
+        <div th:if="${#fields.hasErrors('aantalTickets')}" th:errors="*{aantalTickets}" class="form-error"></div>
+    </div>
+    
+    <button type="submit" th:text="#{button.save}">Opslaan</button>
+</form>
+
+</body>
+</html>

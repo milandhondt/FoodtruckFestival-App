@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{home.title}"></title>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/homepage.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <header class="header">
+        <h1 th:text="#{home.header}"></h1>
+        <div class="logout-container">
+            <a href="/login?logout" class="btn logout-btn">
+                <span th:text="#{home.logout} + ' - '"></span>
+                <span th:each="auth : ${#authentication.authorities}" 
+                      th:text="${#strings.substringAfter(auth.authority, 'ROLE_')}"></span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2 th:text="#{home.upcoming.festivals}"></h2>
+        
+		<p th:if="${errorMessage}" th:text="${errorMessage}" style="color: red;"></p>
+
+        <div class="festivals-grid">
+            <div class="festival-card" th:each="festival : ${festivals}">
+                <h3 th:text="${festival.naam}">Festivalnaam</h3>
+
+                <div class="festival-details">
+                    <div class="detail-item">
+                        <span class="detail-label" th:text="#{festival.location}">Locatie:</span>
+                        <span th:text="${festival.locatie}"></span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label" th:text="#{festival.category}">Categorie:</span>
+                        <span th:text="${festival.categorie}"></span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label" th:text="#{festival.date}">Datum:</span>
+                        <span th:text="${#temporals.format(festival.datum, #messages.msg('date.format.pattern'))}"></span>
+                    </div> 
+
+                    <div class="detail-item">
+                        <span class="detail-label" th:text="#{festival.time}">Tijd:</span>
+                        <span th:text="${#temporals.format(festival.tijd, #messages.msg('time.format.pattern'))}"></span>
+                    </div>
+
+                    <div th:if="${!festival.heeftPlaatsGevonden()}">
+                        <div class="detail-item">
+                            <span class="detail-label" th:text="#{festival.available.tickets}">Beschikbare tickets:</span>
+                            <span th:text="${festival.beschikbareTickets}"></span>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label" th:text="#{festival.price}">Prijs:</span>
+                            <span th:text="${festival.prijs + ' €'}"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <a th:href="@{/festivals/{id}(id=${festival.id})}" class="btn details-btn" th:text="#{festival.details}">Bekijk de details van dit festival</a>
+                
+                <div th:if="${#authorization.expression('hasRole(''ADMIN'')')}" class="admin-actions">
+                    <form th:action="@{/festivals/edit/{id}(id=${festival.id})}" method="get">
+                        <button type="submit" class="btn edit-btn" th:text="#{festival.edit}">Bewerk dit festival</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="actions-footer">
+        <div th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+            <a th:href="@{'/festivals/create'}" class="btn action-btn" th:text="#{festival.add.new}">Voeg nieuw festival toe</a>
+        </div>        
+    </footer>
+
+</body>
+</html>

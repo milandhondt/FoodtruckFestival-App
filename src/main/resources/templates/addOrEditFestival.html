@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="nl">
+<head>
+  <link rel="stylesheet" type="text/css" th:href="@{/css/festivalForm.css}">
+  <link rel="stylesheet" type="text/css" th:href="@{/css/header.css}">
+  <meta charset="UTF-8">
+  <title th:text="#{home.title}">Foodtruckfestival</title>
+</head>
+<body>
+
+  <header class="header">
+    <h1 th:text="#{home.header}"></h1>
+    <div class="header-actions">
+      <a href="/festivals" class="btn home-btn" th:text="#{home.button}">Home</a>
+      <a href="/login?logout" class="btn logout-btn">
+        <span th:text="#{home.logout} + ' - '"></span>
+        <span th:each="auth : ${#authentication.authorities}" 
+              th:text="${#strings.substringAfter(auth.authority, 'ROLE_')}"></span>
+      </a>
+    </div>
+  </header>
+
+  <h1 th:text="${editing} ? #{festival.edit.title} : #{festival.create.title}"></h1>
+
+  <form th:action="${editing} ? @{/festivals/edit/{id}(id=${festival.id})} : @{/festivals/create}" th:object="${festival}" method="post">
+    <input th:if="${editing}" type="hidden" name="id" th:value="*{id}"/>
+
+    <div class="form-group">
+      <label for="naam" th:text="#{festival.label.naam}">Naam</label>
+      <input type="text" id="naam" th:field="*{naam}">
+      <div class="form-error" th:if="${#fields.hasErrors('naam')}" th:errors="*{naam}"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="standhouders" th:text="#{festival.label.standhouders}">Standhouders (max 4)</label>
+      <select id="standhouders" th:field="*{standhouders}" multiple size="4">
+        <option th:each="sh : ${alleStandhouders}" th:value="${sh.id}" th:text="${sh.naam}"></option>
+      </select>
+      <div class="form-error" th:if="${#fields.hasErrors('standhouders')}" th:errors="*{standhouders}"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="locatie" th:text="#{festival.label.locatie}">Locatie</label>
+      <select id="locatie" th:field="*{locatie}">
+        <option th:each="loc : ${alleLocaties}" th:value="${loc}" th:text="${loc}" th:selected="${loc != null && loc == festival.locatie}"></option>
+      </select>
+      <div class="form-error" th:if="${#fields.hasErrors('locatie')}" th:errors="*{locatie}"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="categorie" th:text="#{festival.label.categorie}">Categorie</label>
+      <select id="categorie" th:field="*{categorie}">
+        <option th:each="cat : ${alleCategorieen}" th:value="${cat}" th:text="${cat}" th:selected="${cat != null && cat == festival.categorie}"></option>
+      </select>
+      <div class="form-error" th:if="${#fields.hasErrors('categorie')}" th:errors="*{categorie}"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="datum" th:text="#{festival.label.datum}">Datum</label>
+      <input type="date" id="datum" th:field="*{datum}">
+      <div class="form-error" th:if="${#fields.hasErrors('datum')}" th:errors="*{datum}"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="tijd" th:text="#{festival.label.tijd}">Tijd</label>
+      <input type="time" id="tijd" th:field="*{tijd}">
+      <div class="form-error" th:if="${#fields.hasErrors('tijd')}" th:errors="*{tijd}"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="festivalCode1" th:text="#{festival.label.code1}">Festivalcode 1</label>
+      <input type="text" id="festivalCode1" th:field="*{festivalCode1}">
+      <div class="form-error" th:if="${#fields.hasErrors('festivalCode1')}" th:errors="*{festivalCode1}"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="festivalCode2" th:text="#{festival.label.code2}">Festivalcode 2</label>
+      <input type="text" id="festivalCode2" th:field="*{festivalCode2}">
+      <div class="form-error" th:if="${#fields.hasErrors('festivalCode2')}" th:errors="*{festivalCode2}"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="beschikbareTickets" th:text="#{festival.label.tickets}">Aantal beschikbare tickets</label>
+      <input type="number" id="beschikbareTickets" min="50" step="1" th:field="*{beschikbareTickets}">
+      <div class="form-error" th:if="${#fields.hasErrors('beschikbareTickets')}" th:errors="*{beschikbareTickets}"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="prijs" th:text="#{festival.label.prijs}">Prijs per ticket (euro)</label>
+      <input type="number" id="prijs" step="0.01" th:field="*{prijs}">
+      <div class="form-error" th:if="${#fields.hasErrors('prijs')}" th:errors="*{prijs}"></div>
+    </div>
+
+    <button type="submit" th:text="#{form.button.opslaan}">Opslaan</button>
+  </form>
+
+</body>
+</html>
