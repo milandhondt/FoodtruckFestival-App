@@ -1,7 +1,7 @@
 # FoodTruckFestival App
 
 A **Spring Boot** web application for managing and exploring food truck festivals.  
-The project was developed as part of the **Enterprise Web Development: Java ** course during my studies.
+The project was developed as part of the **Enterprise Web Development: Java** course during my studies.
 It demonstrates knowledge of things like Spring Boot, Security, JPA, validation, REST APIs.
 
 ## 📖 Features
@@ -46,19 +46,22 @@ It demonstrates knowledge of things like Spring Boot, Security, JPA, validation,
 
 ### Installation
 1. Clone the repository:
+```
    git clone https://github.com/milandhondt/FoodtruckFestival-App.git
    cd FoodtruckFestival-App
+```
 
 2. Configure the database in `application.properties`:
+```
    spring.datasource.url=jdbc:mysql://localhost:3306/foodtruckfestival
    spring.datasource.username=your-username
    spring.datasource.password=your-password
    spring.jpa.hibernate.ddl-auto=update
+```
 
 3. Run the application
 
-4. Access the app in your browser:
-   http://localhost:8080/login
+4. Access the app in your browser via http://localhost:8080/login
 
 ### Default Roles
 - **Admin**: Add and edit functionality to festivals  
